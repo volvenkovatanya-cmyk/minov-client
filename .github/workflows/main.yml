@@ -1,5 +1,5 @@
 
-name: Build Minov Client v0.3.9
+name: Build MINOV CLIENT v0.5.0
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download source
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Java 21
@@ -26,12 +26,12 @@ jobs:
         with:
           gradle-version: '8.14'
 
-      - name: Build Minov Client
+      - name: Build MINOV CLIENT
         run: gradle build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Minov-Client-v0.3.9
+          name: MINOV-CLIENT-v0.5.0
           path: build/libs/*.jar
           if-no-files-found: error
