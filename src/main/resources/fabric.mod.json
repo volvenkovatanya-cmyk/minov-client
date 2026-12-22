@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "minov",
+  "version": "${version}",
+  "name": "Minov Client",
+  "description": "Minov Client: custom main menu, black-and-yellow HUD and ClickGUI.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.minov.client.MinovClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    "minov.client.mixins.json"
+  ]
+}
