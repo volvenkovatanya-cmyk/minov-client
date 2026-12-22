@@ -5,76 +5,84 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+/** Responsive, compact ClickGUI. */
 public final class MinovScreen extends Screen {
+    private static final int YELLOW = 0xFFFFC928;
+    private static final int WHITE = 0xFFF1F1F1;
+    private static final int MUTED = 0xFF9A9DA5;
+
     public MinovScreen() { super(Component.literal("Minov Client")); }
 
     @Override
     protected void init() {
-        int left = this.width / 2 - 115;
-        int top = this.height / 2 - 94;
-        int w = 230;
-        this.addRenderableWidget(Button.builder(auraLabel(), b -> {
-            MinovClient.toggleAura(); b.setMessage(auraLabel());
-        }).bounds(left, top, w, 20).build());
-        this.addRenderableWidget(Button.builder(rangeLabel(), b -> {
-            MinovClient.cycleAuraRange(); b.setMessage(rangeLabel());
-        }).bounds(left, top + 25, w, 20).build());
-        this.addRenderableWidget(Button.builder(delayLabel(), b -> {
-            MinovClient.cycleAttackDelay(); b.setMessage(delayLabel());
-        }).bounds(left, top + 50, w, 20).build());
-        this.addRenderableableRotationButton(left, top + 75, w);
-        this.addRenderableWidget(Button.builder(targetLabel(), b -> {
-            MinovClient.toggleTargetPlayers(); b.setMessage(targetLabel());
-        }).bounds(left, top + 100, w, 20).build());
-        this.addRenderableWidget(Button.builder(hudLabel(), b -> {
-            MinovClient.toggleHud(); b.setMessage(hudLabel());
-        }).bounds(left, top + 125, w, 20).build());
-        this.addRenderableWidget(Button.builder(styleLabel(), b -> {
-            MinovClient.cycleHudStyle(); b.setMessage(styleLabel());
-        }).bounds(left, top + 150, w, 20).build());
-        this.addRenderableWidget(Button.builder(fpsLabel(), b -> {
-            MinovClient.toggleHudFps(); b.setMessage(fpsLabel());
-        }).bounds(left, top + 227, 110, 20).build());
-        this.addRenderableWidget(Button.builder(coordsLabel(), b -> {
-            MinovClient.toggleHudCoords(); b.setMessage(coordsLabel());
-        }).bounds(left + 120, top + 227, 110, 20).build());
-        this.addRenderableWidget(Button.builder(targetHudLabel(), b -> { MinovClient.toggleTargetHud(); b.setMessage(targetHudLabel()); }).bounds(left, top + 177, 110, 20).build());
-        this.addRenderableWidget(Button.builder(keybindHudLabel(), b -> { MinovClient.toggleKeybindHud(); b.setMessage(keybindHudLabel()); }).bounds(left + 120, top + 177, 110, 20).build());
-        this.addRenderableWidget(Button.builder(cooldownHudLabel(), b -> { MinovClient.toggleCooldownHud(); b.setMessage(cooldownHudLabel()); }).bounds(left, top + 202, 110, 20).build());
-        this.addRenderableWidget(Button.builder(espLabel(), b -> { MinovClient.toggleTargetEsp(); b.setMessage(espLabel()); }).bounds(left + 120, top + 202, 110, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> this.onClose()).bounds(left, top + 254, w, 20).build());
+        clearWidgets();
+        int panelW = Math.min(440, Math.max(220, this.width - 20));
+        int cols = panelW >= 360 ? 2 : 1;
+        int gap = 8;
+        int buttonW = (panelW - 32 - gap * (cols - 1)) / cols;
+        int buttonH = 20;
+        int rows = cols == 2 ? 7 : 14;
+        int panelH = 58 + rows * 25 + 34;
+        int panelX = (this.width - panelW) / 2;
+        int panelY = Math.max(4, Math.min((this.height - panelH) / 2, this.height - panelH - 4));
+        int startX = panelX + 16;
+        int startY = panelY + 42;
+
+        addButton("KILLAURA: " + on(MinovClient.isAuraEnabled()), 0, () -> MinovClient.toggleAura(), () -> "KILLAURA: " + on(MinovClient.isAuraEnabled()));
+        addButton("Range: " + String.format(java.util.Locale.ROOT, "%.1f", MinovClient.getAuraRange()), 1, () -> MinovClient.cycleAuraRange(), () -> "Range: " + String.format(java.util.Locale.ROOT, "%.1f", MinovClient.getAuraRange()));
+        addButton("Attack delay: " + MinovClient.getAttackDelay(), 2, () -> MinovClient.cycleAttackDelay(), () -> "Attack delay: " + MinovClient.getAttackDelay());
+        addButton("Rotation: " + MinovClient.getRotationMode(), 3, () -> MinovClient.cycleRotationMode(), () -> "Rotation: " + MinovClient.getRotationMode());
+        addButton("Target players: " + on(MinovClient.isTargetPlayers()), 4, () -> MinovClient.toggleTargetPlayers(), () -> "Target players: " + on(MinovClient.isTargetPlayers()));
+        addButton("HUD: " + on(MinovClient.isHudEnabled()), 5, () -> MinovClient.toggleHud(), () -> "HUD: " + on(MinovClient.isHudEnabled()));
+        addButton("HUD style: " + MinovClient.getHudStyle(), 6, () -> MinovClient.cycleHudStyle(), () -> "HUD style: " + MinovClient.getHudStyle());
+        addButton("FPS: " + on(MinovClient.isHudFps()), 7, () -> MinovClient.toggleHudFps(), () -> "FPS: " + on(MinovClient.isHudFps()));
+        addButton("Coordinates: " + on(MinovClient.isHudCoords()), 8, () -> MinovClient.toggleHudCoords(), () -> "Coordinates: " + on(MinovClient.isHudCoords()));
+        addButton("Target HUD: " + on(MinovClient.isTargetHud()), 9, () -> MinovClient.toggleTargetHud(), () -> "Target HUD: " + on(MinovClient.isTargetHud()));
+        addButton("Keybinds: " + on(MinovClient.isKeybindHud()), 10, () -> MinovClient.toggleKeybindHud(), () -> "Keybinds: " + on(MinovClient.isKeybindHud()));
+        addButton("Cooldowns: " + on(MinovClient.isCooldownHud()), 11, () -> MinovClient.toggleCooldownHud(), () -> "Cooldowns: " + on(MinovClient.isCooldownHud()));
+        addButton("Target ESP: " + on(MinovClient.isTargetEsp()), 12, () -> MinovClient.toggleTargetEsp(), () -> "Target ESP: " + on(MinovClient.isTargetEsp()));
+
+        int closeY = panelY + panelH - 29;
+        this.addRenderableWidget(Button.builder(Component.literal("Close"), b -> this.onClose())
+                .bounds(panelX + 16, closeY, panelW - 32, 20).build());
     }
 
-    private void addRenderableableRotationButton(int x, int y, int w) {
-        this.addRenderableWidget(Button.builder(rotationLabel(), b -> {
-            MinovClient.cycleRotationMode(); b.setMessage(rotationLabel());
-        }).bounds(x, y, w, 20).build());
+    private void addButton(String initial, int index, Runnable action, java.util.function.Supplier<String> label) {
+        int panelW = Math.min(440, Math.max(220, this.width - 20));
+        int cols = panelW >= 360 ? 2 : 1;
+        int gap = 8;
+        int buttonW = (panelW - 32 - gap * (cols - 1)) / cols;
+        int rows = cols == 2 ? 7 : 14;
+        int panelH = 58 + rows * 25 + 34;
+        int panelX = (this.width - panelW) / 2;
+        int panelY = Math.max(4, Math.min((this.height - panelH) / 2, this.height - panelH - 4));
+        int col = cols == 2 ? index % 2 : 0;
+        int row = cols == 2 ? index / 2 : index;
+        int x = panelX + 16 + col * (buttonW + gap);
+        int y = panelY + 42 + row * 25;
+        this.addRenderableWidget(Button.builder(Component.literal(initial), b -> {
+            action.run(); b.setMessage(Component.literal(label.get()));
+        }).bounds(x, y, buttonW, 20).build());
     }
-    private static Component auraLabel() { return Component.literal("KILLAURA: " + (MinovClient.isAuraEnabled() ? "ON" : "OFF")); }
-    private static Component rangeLabel() { return Component.literal("Дальность: " + String.format(java.util.Locale.ROOT, "%.1f", MinovClient.getAuraRange())); }
-    private static Component delayLabel() { return Component.literal("Задержка атаки: " + MinovClient.getAttackDelay() + " тиков"); }
-    private static Component rotationLabel() { return Component.literal("Ротация: " + MinovClient.getRotationMode()); }
-    private static Component targetLabel() { return Component.literal("Цели: " + (MinovClient.isTargetPlayers() ? "Игроки" : "Нет целей")); }
-    private static Component hudLabel() { return Component.literal("HUD: " + (MinovClient.isHudEnabled() ? "ON" : "OFF")); }
-    private static Component styleLabel() { return Component.literal("Стиль HUD: " + MinovClient.getHudStyle()); }
-    private static Component fpsLabel() { return Component.literal("FPS: " + (MinovClient.isHudFps() ? "ON" : "OFF")); }
-    private static Component coordsLabel() { return Component.literal("XYZ: " + (MinovClient.isHudCoords() ? "ON" : "OFF")); }
-    private static Component targetHudLabel() { return Component.literal("Target HUD: " + (MinovClient.isTargetHud() ? "ON" : "OFF")); }
-    private static Component keybindHudLabel() { return Component.literal("Keybinds: " + (MinovClient.isKeybindHud() ? "ON" : "OFF")); }
-    private static Component cooldownHudLabel() { return Component.literal("Cooldowns: " + (MinovClient.isCooldownHud() ? "ON" : "OFF")); }
-    private static Component espLabel() { return Component.literal("Target ESP: " + (MinovClient.isTargetEsp() ? "ON" : "OFF")); }
+
+    private static String on(boolean value) { return value ? "ON" : "OFF"; }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float delta) {
-        this.renderBackground(g, mx, my, delta);
-        int l = this.width / 2 - 130, t = this.height / 2 - 112;
         g.fill(0, 0, width, height, 0xB9000000);
-        g.fill(l, t, l + 260, t + 310, 0xF00D0F13);
-        g.fill(l, t, l + 260, t + 3, 0xFFFFC928);
-        g.fill(l, t + 3, l + 3, t + 310, 0xFFFFC928);
-        g.drawString(font, "MINOV CLIENT  /  SETTINGS", l + 15, t + 12, 0xFFFFC928, false);
-        g.drawString(font, "COMBAT", l + 15, t + 34, 0xFFE5E7EB, false);
+        int panelW = Math.min(440, Math.max(220, this.width - 20));
+        int cols = panelW >= 360 ? 2 : 1;
+        int rows = cols == 2 ? 7 : 14;
+        int panelH = 58 + rows * 25 + 34;
+        int x = (width - panelW) / 2;
+        int y = Math.max(8, (height - panelH) / 2);
+        g.fill(x, y, x + panelW, y + panelH, 0xF0101116);
+        g.fill(x, y, x + panelW, y + 3, YELLOW);
+        g.drawString(font, "MINOV", x + 16, y + 12, WHITE, false);
+        g.drawString(font, "CLIENT  /  SETTINGS", x + 62, y + 12, MUTED, false);
+        g.drawString(font, "Right Shift  •  Close: ESC", x + 16, y + panelH - 14, MUTED, false);
         super.render(g, mx, my, delta);
     }
+
     @Override public boolean isPauseScreen() { return false; }
 }

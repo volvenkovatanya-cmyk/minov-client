@@ -14,15 +14,15 @@ import org.lwjgl.glfw.GLFW;
 
 public final class MinovClient implements ClientModInitializer {
     private static KeyMapping menuKey, toggleAuraKey, toggleHudKey;
-    private static boolean auraEnabled = false, hudEnabled = true;
+    private static boolean auraEnabled = false, hudEnabled = false;
     private static int attackCooldown = 0;
     private static double auraRange = 3.2;
     private static int attackDelay = 10;
     private static RotationMode rotationMode = RotationMode.SNAP;
     private static boolean targetPlayers = true;
-    private static boolean hudFps = true;
-    private static boolean hudCoords = true;
-    private static boolean targetHud = true, keybindHud = true, cooldownHud = true, targetEsp = false;
+    private static boolean hudFps = false;
+    private static boolean hudCoords = false;
+    private static boolean targetHud = false, keybindHud = false, cooldownHud = false, targetEsp = false;
     private static Player espTarget = null;
     private static Player currentTarget = null;
     private static int targetLostTicks = 0;
@@ -137,7 +137,9 @@ public final class MinovClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.consumeClick()) {
-                if (client.player != null) client.setScreen(new MinovScreen());
+                if (client.player != null && client.level != null && !(client.screen instanceof MinovScreen)) {
+                    client.setScreen(new MinovScreen());
+                }
             }
             while (toggleAuraKey.consumeClick()) {
                 auraEnabled = !auraEnabled;
