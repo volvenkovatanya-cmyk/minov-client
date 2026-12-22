@@ -11,6 +11,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import org.lwjgl.glfw.GLFW;
+import java.util.HashMap;
+import java.util.Map;
 
 public final class MinovClient implements ClientModInitializer {
     private static KeyMapping menuKey, toggleAuraKey, toggleHudKey;
@@ -29,6 +31,9 @@ public final class MinovClient implements ClientModInitializer {
     private static long hudFrame = 0;
     public enum HudStyle { MINOV, COMPACT, CLASSIC, ARENA }
     private static HudStyle hudStyle = HudStyle.MINOV;
+    private static final Map<String, Boolean> EXTRA_FEATURES = new HashMap<>();
+    public static boolean isFeatureEnabled(String id) { return EXTRA_FEATURES.getOrDefault(id, false); }
+    public static void toggleFeature(String id) { EXTRA_FEATURES.put(id, !isFeatureEnabled(id)); }
 
     public enum RotationMode { SNAP, SMOOTH, NONE }
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
@@ -149,8 +154,9 @@ public final class MinovClient implements ClientModInitializer {
                 hudEnabled = !hudEnabled;
                 notify(client, "HUD: " + (hudEnabled ? "ON" : "OFF"));
             }
+            // Never run combat automation while a screen is open or the player is unavailable.
             if (!auraEnabled || client.player == null || client.level == null
-                    || client.gameMode == null || client.player.isSpectator()) {
+                    || client.gameMode == null || client.player.isSpectator() || client.screen != null) {
                 attackCooldown = 0;
                 currentTarget = null;
                 targetLostTicks = 0;
@@ -161,7 +167,9 @@ public final class MinovClient implements ClientModInitializer {
             Player self = client.player;
             Player target = client.level.getEntitiesOfClass(Player.class,
                     self.getBoundingBox().inflate(auraRange),
-                    p -> targetPlayers && p != self && p.isAlive() && !p.isSpectator())
+                    p -> targetPlayers && p != self && p.isAlive() && !p.isSpectator()
+                            && self.distanceToSqr(p) <= auraRange * auraRange
+                            && self.hasLineOfSight(p))
                     .stream().min((a, b) -> Double.compare(self.distanceToSqr(a),
                             self.distanceToSqr(b))).orElse(null);
             currentTarget = target;

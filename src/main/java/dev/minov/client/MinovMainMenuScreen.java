@@ -20,12 +20,12 @@ public final class MinovMainMenuScreen extends Screen {
     @Override
     protected void init() {
         clearWidgets();
-        int w = Math.min(280, Math.max(170, width - 32));
-        int h = 22;
-        int gap = 7;
+        int w = Math.max(1, Math.min(280, width - 32));
+        int gap = 5;
+        int h = Math.max(16, Math.min(22, (height - 48 - gap * 3) / 4));
         int x = (width - w) / 2;
         int total = h * 4 + gap * 3;
-        int y = Math.min(Math.max(height / 2 + 12, 72), Math.max(72, height - total - 18));
+        int y = Math.max(4, Math.min(height - total - 4, height / 2 + 12));
         addRenderableWidget(Button.builder(Component.literal("Singleplayer"), b -> Minecraft.getInstance().setScreen(new SelectWorldScreen(this))).bounds(x, y, w, h).build());
         addRenderableWidget(Button.builder(Component.literal("Multiplayer"), b -> Minecraft.getInstance().setScreen(new JoinMultiplayerScreen(this))).bounds(x, y + h + gap, w, h).build());
         addRenderableWidget(Button.builder(Component.literal("Settings"), b -> Minecraft.getInstance().setScreen(new OptionsScreen(this, Minecraft.getInstance().options))).bounds(x, y + (h + gap) * 2, w, h).build());

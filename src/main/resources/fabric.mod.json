@@ -3,7 +3,7 @@
   "id": "minov",
   "version": "${version}",
   "name": "Minov Client",
-  "description": "Minov Client: custom main menu, black-and-yellow HUD and ClickGUI.",
+  "description": "Minov Client: combat controls, configurable HUD and black-and-yellow ClickGUI.",
   "environment": "client",
   "entrypoints": {
     "client": [
