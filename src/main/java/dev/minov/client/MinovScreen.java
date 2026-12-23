@@ -2,6 +2,7 @@ package dev.minov.client;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 
@@ -57,7 +58,7 @@ public final class MinovScreen extends Screen {
         g.blit(net.minecraft.resources.Identifier.fromNamespaceAndPath("minov", "textures/gui/minov_logo.png"),
                 contentX, panelY + 7, 0, 0, 72, 50, 927, 640);
         g.drawString(font, "MINOV CLIENT", contentX + 82, panelY + 19, WHITE, true);
-        g.drawString(font, "v0.6.8  /  FABRIC", contentX + 82, panelY + 32, MUTED, false);
+        g.drawString(font, "v0.6.9  /  FABRIC", contentX + 82, panelY + 32, MUTED, false);
         g.fill(panelX + 14, panelY + 55, panelX + sidebarW - 14, panelY + 56, 0xFF2A2D35);
 
         int sy = panelY + 70;
@@ -169,8 +170,11 @@ public final class MinovScreen extends Screen {
         g.drawString(font, hint, x + 10, y + 40, MUTED, false);
     }
 
-    @Override public boolean mouseClicked(double mx, double my, int button) {
-        if (button != 0) return super.mouseClicked(mx, my, button);
+    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mx = event.x();
+        double my = event.y();
+        int button = event.button();
+        if (button != 0) return super.mouseClicked(event, doubleClick);
         layout();
         int sy = panelY + 70;
         for (String category : CATEGORIES) {
@@ -187,7 +191,7 @@ public final class MinovScreen extends Screen {
             else if (hit(mx,my,x+cardW+12,y+66,cardW)) MinovClient.cycleAttackDelay();
             else if (hit(mx,my,x,y+132,cardW)) MinovClient.cycleRotationMode();
             else if (hit(mx,my,x+cardW+12,y+132,cardW)) MinovClient.cycleRotationProfile();
-            else return super.mouseClicked(mx,my,button);
+            else return super.mouseClicked(event, doubleClick);
             return true;
         }
         if (selected.equals("HUD")) {
@@ -199,7 +203,7 @@ public final class MinovScreen extends Screen {
             else if (hit(mx,my,x+cardW+12,y+132,cardW)) MinovClient.toggleTargetEsp();
             else if (hit(mx,my,x,y+198,cardW)) MinovClient.toggleKeybindHud();
             else if (hit(mx,my,x+cardW+12,y+198,cardW)) MinovClient.toggleCooldownHud();
-            else return super.mouseClicked(mx,my,button);
+            else return super.mouseClicked(event, doubleClick);
             return true;
         }
         int row = 0;
@@ -225,7 +229,7 @@ public final class MinovScreen extends Screen {
             }
             row++;
         }
-        return super.mouseClicked(mx,my,button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     private static String profileLabel() {

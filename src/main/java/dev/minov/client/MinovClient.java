@@ -136,9 +136,16 @@ public final class MinovClient implements ClientModInitializer {
                         g.fill(ax, ay, ax + 116, ay + 2, accent);
                         g.drawString(mc.font, "ARMOR", ax + 8, ay + 7, 0xFF168CFF, true);
                         int line = ay + 20;
-                        for (var piece : mc.player.getInventory().armor) {
+                        net.minecraft.world.entity.EquipmentSlot[] armorSlots = {
+                                net.minecraft.world.entity.EquipmentSlot.HEAD,
+                                net.minecraft.world.entity.EquipmentSlot.CHEST,
+                                net.minecraft.world.entity.EquipmentSlot.LEGS,
+                                net.minecraft.world.entity.EquipmentSlot.FEET
+                        };
+                        for (var slot : armorSlots) {
+                            var piece = mc.player.getItemBySlot(slot);
                             String label = piece.isEmpty() ? "Empty" : piece.getHoverName().getString();
-                            String durability = piece.isEmpty() ? "—" : (piece.getMaxDamage() - piece.getDamageValue()) + "";
+                            String durability = piece.isEmpty() ? "—" : Integer.toString(piece.getMaxDamage() - piece.getDamageValue());
                             g.drawString(mc.font, label, ax + 8, line, text, false);
                             g.drawString(mc.font, durability, ax + 99 - mc.font.width(durability), line, muted, false);
                             line += 10;
@@ -250,7 +257,7 @@ public final class MinovClient implements ClientModInitializer {
             // Sprint Assist is independent from KillAura and works during normal gameplay.
             if (client.player != null && client.level != null && sprintAssist
                     && client.screen == null && !client.player.isSpectator()
-                    && client.player.input.forwardImpulse > 0.0F
+                    && client.options.keyUp.isDown()
                     && !client.player.isShiftKeyDown() && client.player.getFoodData().getFoodLevel() > 6) {
                 client.player.setSprinting(true);
             }
@@ -322,6 +329,10 @@ public final class MinovClient implements ClientModInitializer {
     }
 
     private static float clamp(float value, float min, float max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
+    private static double clamp(double value, double min, double max) {
         return Math.max(min, Math.min(max, value));
     }
 
