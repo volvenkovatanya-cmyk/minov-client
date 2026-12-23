@@ -1,5 +1,5 @@
 
-name: Build MINOV CLIENT v0.5.0
+name: Build MINOV CLIENT v0.6.8
 
 on:
   workflow_dispatch:
@@ -15,27 +15,28 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout source
         uses: actions/checkout@v5
 
-      - name: Setup Java 21
+      - name: Set up Java 21
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Setup Gradle
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '9.2.1'
 
-      - name: Build MINOV CLIENT
+      - name: Build MINOV CLIENT v0.6.8
         run: gradle build --no-daemon --stacktrace
 
       - name: Upload JAR
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: MINOV-CLIENT-v0.5.0
+          name: MINOV-CLIENT-v0.6.8
           path: build/libs/*.jar
           if-no-files-found: error
+          retention-days: 14
